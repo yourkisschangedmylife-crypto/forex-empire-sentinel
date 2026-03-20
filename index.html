@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOREX EMPIRE | SENTINEL</title>
+
+  <!-- Facebook / Open Graph -->
+  <meta property="og:title"       content="FOREX EMPIRE | SENTINEL — Live Trading Intelligence">
+  <meta property="og:description" content="Real-time autonomous trading dashboard. Live positions, risk metrics, and market pulse. Engineered by Michael Anderson.">
+  <meta property="og:type"        content="website">
+  <meta name="theme-color"        content="#818cf8">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:      #080814;
+      --bg2:     #0f0f24;
+      --bg3:     #181830;
+      --bg4:     #20203c;
+      --border:  #252550;
+      --divider: #1a1a3a;
+      --header:  #818cf8;
+      --green:   #00e676;
+      --green2:  #00c853;
+      --red:     #ff5252;
+      --yellow:  #ffd740;
+      --gold:    #ffab40;
+      --cyan:    #00e5ff;
+      --orange:  #ff6d00;
+      --purple:  #ce93d8;
+      --white:   #eeeeff;
+      --grey:    #55557a;
+      --grey2:   #9999cc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HEADER ──────────────────────────────────────────────────────── */
+    header {
+      background: var(--bg2);
+      border-bottom: 2px solid var(--header);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 80px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      padding: 18px 0;
+    }
+
+    .brand-title {
+      font-size: clamp(1.3rem, 3vw, 1.9rem);
+      font-weight: 700;
+      color: var(--header);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--grey2);
+      font-weight: 400;
+      font-size: 0.75em;
+      letter-spacing: 0.15em;
+      margin: 0 6px;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--grey2);
+      margin-top: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(0,230,118,0.07);
+      border: 1px solid rgba(0,230,118,0.2);
+      border-radius: 100px;
+      padding: 8px 18px 8px 14px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      animation: livePulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,230,118,.5); }
+      50%      { opacity: .75; box-shadow: 0 0 0 7px rgba(0,230,118,0); }
+    }
+
+    .live-pill-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.08em;
+    }
+
+    .live-pill-ts {
+      font-size: 0.7rem;
+      color: var(--grey2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .paper-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255,171,64,0.1);
+      border: 1px solid rgba(255,171,64,0.25);
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+
+    /* ─── MAIN ────────────────────────────────────────────────────────── */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    /* ─── HERO STATS ──────────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 960px)  { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 520px)  { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .25s, transform .2s;
+      cursor: default;
+    }
+
+    .stat-card:hover {
+      border-color: var(--header);
+      transform: translateY(-2px);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 14px 14px 0 0;
+    }
+
+    .stat-card.c-nav::after    { background: var(--header); }
+    .stat-card.c-upl::after    { background: var(--green); }
+    .stat-card.c-pos::after    { background: var(--cyan); }
+    .stat-card.c-risk::after   { background: var(--orange); }
+
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey2);
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--white);
+      transition: color .4s;
+    }
+
+    .stat-footer {
+      font-size: 0.7rem;
+      color: var(--grey);
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-glyph {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      font-size: 2.8rem;
+      opacity: 0.04;
+      font-weight: 700;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* ─── PANELS ──────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border-bottom: 1px solid var(--divider);
+      background: var(--bg2);
+    }
+
+    .panel-accent-bar {
+      width: 3px;
+      height: 20px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .panel-subtitle {
+      font-size: 0.68rem;
+      color: var(--grey2);
+    }
+
+    .panel-meta {
+      margin-left: auto;
+      font-size: 0.65rem;
+      color: var(--grey);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── TABLES ──────────────────────────────────────────────────────── */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+    }
+
+    .tbl thead tr {
+      background: var(--bg3);
+    }
+
+    .tbl th {
+      padding: 10px 18px;
+      text-align: right;
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--grey2);
+      border-bottom: 1px solid var(--divider);
+      font-family: 'Space Grotesk', sans-serif;
+      white-space: nowrap;
+    }
+
+    .tbl th.l, .tbl td.l { text-align: left; }
+
+    .tbl td {
+      padding: 12px 18px;
+      text-align: right;
+      border-bottom: 1px solid var(--divider);
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .tbl tbody tr:last-child td { border-bottom: none; }
+
+    .tbl tbody tr {
+      transition: background .15s;
+    }
+
+    .tbl tbody tr:hover {
+      background: rgba(129,140,248,0.05);
+    }
+
+    /* ─── BADGES ──────────────────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .badge-long  { background: rgba(0,230,118,.12); color: var(--green); }
+    .badge-short { background: rgba(255,82,82,.12);  color: var(--red); }
+
+    .strength-strong   { color: var(--green); }
+    .strength-moderate { color: var(--yellow); }
+    .strength-weak     { color: var(--grey2); }
+
+    /* ─── RISK BAR ────────────────────────────────────────────────────── */
+    .risk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .risk-track {
+      width: 54px;
+      height: 3px;
+      background: var(--bg4);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .risk-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .6s ease;
+    }
+
+    /* ─── TWO COL ─────────────────────────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ─── RISK TOTAL BAR ──────────────────────────────────────────────── */
+    .risk-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      border-top: 1px solid var(--divider);
+      font-size: 0.72rem;
+      color: var(--grey2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── EMPTY / ERROR STATES ────────────────────────────────────────── */
+    .empty-cell {
+      text-align: center !important;
+      color: var(--grey);
+      padding: 28px !important;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem;
+    }
+
+    /* ─── COLORS ──────────────────────────────────────────────────────── */
+    .pos { color: var(--green)  !important; }
+    .neg { color: var(--red)    !important; }
+    .neu { color: var(--white); }
+
+    /* ─── DIVIDER ─────────────────────────────────────────────────────── */
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    /* ─── FOOTER ──────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--divider);
+      padding: 28px 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .footer-left p {
+      font-size: 0.7rem;
+      color: var(--grey);
+      line-height: 1.7;
+    }
+
+    .footer-right {
+      text-align: right;
+    }
+
+    .footer-brand {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--grey2);
+      letter-spacing: 0.02em;
+    }
+
+    .footer-sub {
+      font-size: 0.65rem;
+      color: var(--grey);
+      margin-top: 4px;
+    }
+
+    /* ─── SCROLLBAR ───────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ─── FADE IN ─────────────────────────────────────────────────────── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-card, .panel { animation: fadeIn .5s ease both; }
+    .stat-card:nth-child(2) { animation-delay: .05s; }
+    .stat-card:nth-child(3) { animation-delay: .10s; }
+    .stat-card:nth-child(4) { animation-delay: .15s; }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────────────────────── -->
+<header>
+  <div class="brand">
+    <div class="brand-title">
+      FOREX EMPIRE<span>|</span>SENTINEL
+    </div>
+    <div class="brand-sub">
+      Autonomous Trading Intelligence &mdash; Engineered by Michael Anderson
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="paper-badge">Paper Trading</div>
+    <div class="live-pill">
+      <div class="live-dot" id="liveDot"></div>
+      <span class="live-pill-text">LIVE</span>
+      <span class="live-pill-ts" id="lastUpdated">—</span>
+    </div>
+  </div>
+</header>
+
+
+<!-- ─── MAIN ──────────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Hero Stats -->
+  <div class="stats-grid">
+    <div class="stat-card c-nav">
+      <div class="stat-label">Net Asset Value</div>
+      <div class="stat-value" id="statNav">—</div>
+      <div class="stat-footer" id="statBalance">Balance: —</div>
+      <div class="stat-glyph">$</div>
+    </div>
+
+    <div class="stat-card c-upl">
+      <div class="stat-label">Unrealized P&amp;L</div>
+      <div class="stat-value" id="statUpl">—</div>
+      <div class="stat-footer" id="statDrawdown">Drawdown: —</div>
+      <div class="stat-glyph">~</div>
+    </div>
+
+    <div class="stat-card c-pos">
+      <div class="stat-label">Open Positions</div>
+      <div class="stat-value" id="statPos">—</div>
+      <div class="stat-footer">Active trades</div>
+      <div class="stat-glyph">#</div>
+    </div>
+
+    <div class="stat-card c-risk">
+      <div class="stat-label">Portfolio at Risk</div>
+      <div class="stat-value" id="statRiskPct">—</div>
+      <div class="stat-footer" id="statRiskUsd">If all stops hit: —</div>
+      <div class="stat-glyph">!</div>
+    </div>
+  </div>
+
+
+  <!-- Open Positions -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-accent-bar" style="background:var(--yellow)"></div>
+      <span class="panel-title" style="color:var(--yellow)">Open Positions</span>
+      <span class="panel-subtitle">&nbsp;Live trades with real-time pricing</span>
+      <span class="panel-meta" id="posRefresh"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="l">Pair</th>
+            <th class="l">Direction</th>
+            <th>Entry</th>
+            <th>Current</th>
+            <th>Unrealized</th>
+            <th>Stop</th>
+            <th>R Multiple</th>
+            <th>Days</th>
+          </tr>
+        </thead>
+        <tbody id="posBody">
+          <tr><td class="empty-cell" colspan="8">Loading positions&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- Market Pulse + Risk Dashboard -->
+  <div class="two-col">
+
+    <!-- Market Pulse -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-accent-bar" style="background:var(--cyan)"></div>
+        <span class="panel-title" style="color:var(--cyan)">Market Pulse</span>
+        <span class="panel-subtitle">&nbsp;H4 momentum ranking</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="l">Pair</th>
+              <th class="l">Direction</th>
+              <th>Strength</th>
+              <th>Momentum</th>
+            </tr>
+          </thead>
+          <tbody id="pulseBody">
+            <tr><td class="empty-cell" colspan="4">Loading&hellip;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Risk Dashboard -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-accent-bar" style="background:var(--orange)"></div>
+        <span class="panel-title" style="color:var(--orange)">Risk Dashboard</span>
+        <span class="panel-subtitle">&nbsp;Exposure per position</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th class="l">Pair</th>
+              <th class="l">Dir</th>
+              <th>Pips&nbsp;to&nbsp;Stop</th>
+              <th>$ at Risk</th>
+              <th>% NAV</th>
+            </tr>
+          </thead>
+          <tbody id="riskBody">
+            <tr><td class="empty-cell" colspan="5">Loading&hellip;</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="risk-total-bar" id="riskTotal"></div>
+    </div>
+
+  </div>
+
+</main>
+
+
+<!-- ─── FOOTER ──────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-left">
+    <p>Live data sourced from OANDA fxPractice API. This is a paper trading simulation account.</p>
+    <p>For informational and educational purposes only. Not financial advice. Data refreshes every 15 seconds.</p>
+  </div>
+  <div class="footer-right">
+    <div class="footer-brand">FOREX EMPIRE | SENTINEL</div>
+    <div class="footer-sub">&copy; Michael Anderson &mdash; All rights reserved</div>
+  </div>
+</footer>
+
+
+<!-- ─── SCRIPT ───────────────────────────────────────────────────────────── -->
+<script>
+  // ── Formatters ──────────────────────────────────────────────────────────
+  const F = {
+    usd(v, sign=false) {
+      if (v == null) return '—';
+      const abs = Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+      if (sign) return (v >= 0 ? '+$' : '-$') + abs;
+      return '$' + abs;
+    },
+    pct(v, sign=false) {
+      if (v == null) return '—';
+      return (sign && v > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+    },
+    price(v, jpy=false) {
+      if (v == null) return '—';
+      return Number(v).toFixed(jpy ? 3 : 5);
+    },
+    r(v) {
+      if (v == null || Math.abs(v) < 0.01) return '—';
+      return (v >= 0 ? '+' : '') + Number(v).toFixed(2) + 'R';
+    },
+  };
+
+  function cc(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu'; }
+  function dir(d) {
+    const c = d === 'LONG' ? 'badge-long' : 'badge-short';
+    return `<span class="badge ${c}">${d}</span>`;
+  }
+  function strengthCls(s='') { return `strength-${s.toLowerCase()}`; }
+  function riskColor(p) {
+    return p > 2 ? 'var(--red)' : p > 1 ? 'var(--yellow)' : 'var(--green)';
+  }
+
+  function set(id, html) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // ── Render functions ─────────────────────────────────────────────────────
+  function renderStats(d) {
+    const navEl = document.getElementById('statNav');
+    navEl.textContent = F.usd(d.nav);
+    navEl.className   = 'stat-value';
+
+    const uplEl = document.getElementById('statUpl');
+    uplEl.textContent = F.usd(d.unrealized_pl, true);
+    uplEl.className   = `stat-value ${cc(d.unrealized_pl)}`;
+
+    set('statBalance',  'Balance: ' + F.usd(d.balance));
+    set('statDrawdown', 'Drawdown: ' + F.pct(d.drawdown_pct));
+
+    set('statPos', d.position_count ?? '—');
+
+    const rPctEl = document.getElementById('statRiskPct');
+    const rp     = d.total_risk_pct || 0;
+    rPctEl.textContent = F.pct(rp);
+    rPctEl.className   = `stat-value ${rp > 5 ? 'neg' : rp > 3 ? '' : 'pos'}`;
+
+    set('statRiskUsd', 'If all stops hit: ' + F.usd(d.total_risk_usd));
+  }
+
+  function renderPositions(trades=[]) {
+    if (!trades.length) {
+      set('posBody', '<tr><td class="empty-cell" colspan="8">No open positions</td></tr>');
+      return;
+    }
+    set('posBody', trades.map(t => {
+      const jpy = t.pair.includes('JPY');
+      return `
+        <tr>
+          <td class="l"><strong>${t.pair}</strong></td>
+          <td class="l">${dir(t.direction)}</td>
+          <td>${F.price(t.entry,   jpy)}</td>
+          <td>${F.price(t.current, jpy)}</td>
+          <td class="${cc(t.upl)}">${F.usd(t.upl, true)}</td>
+          <td style="color:var(--grey2)">${t.stop ? F.price(t.stop, jpy) : '—'}</td>
+          <td class="${cc(t.r_mult)}">${F.r(t.r_mult)}</td>
+          <td style="color:var(--grey2)">${t.days}d</td>
+        </tr>`;
+    }).join(''));
+  }
+
+  function renderPulse(momentum=[]) {
+    if (!momentum.length) {
+      set('pulseBody', '<tr><td class="empty-cell" colspan="4">Loading market data&hellip;</td></tr>');
+      return;
+    }
+    set('pulseBody', momentum.slice(0, 12).map(m => {
+      const mc = m.direction === 'LONG' ? 'pos' : 'neg';
+      const mom = (m.momentum >= 0 ? '+' : '') + m.momentum.toFixed(3) + '%';
+      return `
+        <tr>
+          <td class="l"><strong>${m.pair}</strong></td>
+          <td class="l ${mc}">${m.direction}</td>
+          <td class="${strengthCls(m.strength)}">${m.strength}</td>
+          <td class="${mc}">${mom}</td>
+        </tr>`;
+    }).join(''));
+  }
+
+  function renderRisk(trades=[]) {
+    if (!trades.length) {
+      set('riskBody', '<tr><td class="empty-cell" colspan="5">No open positions</td></tr>');
+      set('riskTotal', '');
+      return;
+    }
+    set('riskBody', trades.map(t => {
+      const pct   = t.pct_nav || 0;
+      const barW  = Math.min(pct / 3 * 100, 100).toFixed(1);
+      const color = riskColor(pct);
+      return `
+        <tr>
+          <td class="l"><strong>${t.pair}</strong></td>
+          <td class="l">${dir(t.direction)}</td>
+          <td>${t.pips_to_stop ? t.pips_to_stop.toFixed(1) : '—'}</td>
+          <td>${t.risk_usd > 0 ? '$' + Math.round(t.risk_usd).toLocaleString() : '—'}</td>
+          <td>
+            <div class="risk-row">
+              <span style="color:${color};min-width:46px;text-align:right">${F.pct(pct)}</span>
+              <div class="risk-track">
+                <div class="risk-fill" style="width:${barW}%;background:${color}"></div>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+    }).join(''));
+
+    const tot    = trades.reduce((s, t) => s + (t.risk_usd || 0), 0);
+    const totPct = trades.reduce((s, t) => s + (t.pct_nav  || 0), 0);
+    const col    = riskColor(totPct > 3 ? totPct : 0);
+    set('riskTotal',
+      `<span style="color:var(--grey2)">Total portfolio risk:</span>&nbsp;
+       <strong style="color:${col}">$${Math.round(tot).toLocaleString()} &nbsp;(${totPct.toFixed(2)}% NAV)</strong>`
+    );
+  }
+
+  // ── Live update loop ─────────────────────────────────────────────────────
+  let lastRefresh = null;
+  let connected   = false;
+
+  async function refresh() {
+    try {
+      const res = await fetch('/api/data');
+      const d   = await res.json();
+
+      if (d.error && !d.nav) {
+        document.getElementById('liveDot').style.background = 'var(--red)';
+        set('lastUpdated', 'Error');
+        return;
+      }
+
+      document.getElementById('liveDot').style.background = 'var(--green)';
+      lastRefresh = new Date();
+      connected   = true;
+
+      renderStats(d);
+      renderPositions(d.open_trades);
+      renderPulse(d.momentum);
+      renderRisk(d.open_trades);
+
+    } catch (e) {
+      document.getElementById('liveDot').style.background = 'var(--yellow)';
+    }
+  }
+
+  // Update timestamp every second
+  setInterval(() => {
+    if (!lastRefresh) return;
+    const s = Math.floor((Date.now() - lastRefresh) / 1000);
+    const ts = s < 60 ? `${s}s ago` : `${Math.floor(s/60)}m ago`;
+    set('lastUpdated', ts);
+    set('posRefresh',  `Last refresh: ${ts}`);
+  }, 1000);
+
+  // Fetch on load + every 15s
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+
+</body>
+</html>
